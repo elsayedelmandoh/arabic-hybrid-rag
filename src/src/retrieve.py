@@ -1,0 +1,47 @@
+"""Hybrid retrieval: BM25 + bge-m3 dense, fused with RRF, then cross-encoder rerank."""
+import json
+import numpy as np
+from rank_bm25 import BM25Okapi
+from sentence_transformers import SentenceTransformer, CrossEncoder
+from config import *
+from ingest import tokenize
+
+class HybridRetriever:
+    def __init__(self):
+        self.chunks = json.load(open(f"{INDEX_DIR}/chunks.json", encoding="utf-8"))
+        self.emb = np.load(f"{INDEX_DIR}/emb.npy")
+        self.bm25 = BM25Okapi([tokenize(c["text"]) for c in self.chunks])
+        self.embedder = SentenceTransformer(EMBED_MODEL)
+        self.reranker = CrossEncoder(RERANK_MODEL)
+
+    def bm25_rank(self, q, k):
+        s = self.bm25.get_scores(tokenize(q))
+        return list(np.argsort(-s)[:k])
+
+    def dense_rank(self, q, k):
+        qe = self.embedder.encode([q], normalize_embeddings=True)[0]
+        return list(np.argsort(-(self.emb @ qe))[:k])
+
+    def fuse(self, *rankings):
+        scores = {}
+        for r in rankings:
+            for pos, idx in enumerate(r):
+                scores[idx] = scores.get(idx, 0) + 1 / (RRF_K + pos + 1)
+        return [i for i, _ in sorted(scores.items(), key=lambda x: -x[1])]
+
+    def search(self, q, mode="hybrid_rerank"):
+        """mode: bm25 | dense | hybrid | hybrid_rerank (used for ablation in evaluate.py)"""
+        if mode == "bm25":
+            ids = self.bm25_rank(q, TOP_K_RERANK)
+            return [(self.chunks[i], None) for i in ids]
+        if mode == "dense":
+            ids = self.dense_rank(q, TOP_K_RERANK)
+            return [(self.chunks[i], None) for i in ids]
+        fused = self.fuse(self.bm25_rank(q, TOP_K_RETRIEVE), self.dense_rank(q, TOP_K_RETRIEVE))
+        if mode == "hybrid":
+            return [(self.chunks[i], None) for i in fused[:TOP_K_RERANK]]
+        cand = fused[:TOP_K_RETRIEVE]
+        raw = self.reranker.predict([(q, self.chunks[i]["text"]) for i in cand])
+        probs = 1 / (1 + np.exp(-np.array(raw)))
+        order = np.argsort(-probs)[:TOP_K_RERANK]
+        return [(self.chunks[cand[o]], float(probs[o])) for o in order]
