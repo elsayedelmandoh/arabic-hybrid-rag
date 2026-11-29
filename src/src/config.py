@@ -1,0 +1,11 @@
+EMBED_MODEL = "BAAI/bge-m3"
+RERANK_MODEL = "BAAI/bge-reranker-v2-m3"
+LLM_MODEL = "ALLaM-AI/ALLaM-7B-Instruct-preview"  # check the model card for the current name/license
+DOCS_DIR = "data/docs"
+INDEX_DIR = "data/index"
+CHUNK_WORDS = 120
+CHUNK_OVERLAP = 30
+TOP_K_RETRIEVE = 20   # per retriever, before fusion
+TOP_K_RERANK = 5      # kept after reranking
+RRF_K = 60
+ABSTAIN_THRESHOLD = 0.35  # tune on your validation set (reranker score after sigmoid)
