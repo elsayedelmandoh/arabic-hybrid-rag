@@ -1,0 +1,10 @@
+sentence-transformers>=3.0
+rank-bm25
+transformers>=4.44
+accelerate
+bitsandbytes
+torch
+fastapi
+uvicorn
+numpy
+pyarrow
