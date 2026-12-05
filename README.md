@@ -17,6 +17,9 @@ curl -X POST localhost:8000/ask -H 'content-type: application/json' -d '{"questi
 ```
 A GPU is needed for ALLaM (free Colab T4 works for 4-bit).
 
+## Colab, no local GPU
+`notebooks/arabic_hybrid_rag_colab.ipynb` runs the whole pipeline on a free T4 (ALLaM-7B in 4-bit), over a small built-in Arabic corpus, printing the BM25/dense/RRF rankings, the reranker scores and the final cited answer. Upload it to Colab, pick T4 GPU, Run all. Steps and the memory budget: [docs/colab-notebook.md](docs/colab-notebook.md).
+
 ## Phase 2: observability (optional, after the pipeline runs)
 Add Langfuse and LangSmith tracing and tracked evaluation. Steps are in [docs/arabic-rag-and-observability-projects.md](docs/arabic-rag-and-observability-projects.md).
 ```
