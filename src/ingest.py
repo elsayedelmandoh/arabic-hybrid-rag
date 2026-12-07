@@ -5,9 +5,11 @@ from sentence_transformers import SentenceTransformer
 from config import *
 
 AR_DIACRITICS = re.compile(r"[\u064B-\u0652\u0640]")
+AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 
 def normalize(t):
     t = AR_DIACRITICS.sub("", t)
+    t = t.translate(AR_DIGITS)
     t = re.sub("[إأآا]", "ا", t)
     t = t.replace("ى", "ي").replace("ة", "ه")
     return t
@@ -23,6 +25,8 @@ def chunk(text):
 def main():
     chunks = []
     for path in sorted(glob.glob(f"{DOCS_DIR}/*.txt")):
+        if os.path.basename(path).lower().startswith("readme"):
+            continue  # the format note is not a document
         text = open(path, encoding="utf-8").read()
         for i, c in enumerate(chunk(text)):
             chunks.append({"id": f"{os.path.basename(path)}#{i}", "source": os.path.basename(path), "text": c})

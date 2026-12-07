@@ -10,7 +10,8 @@ class Generator:
         q = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
                                bnb_4bit_compute_dtype=torch.float16)
         self.tok = AutoTokenizer.from_pretrained(LLM_MODEL)
-        self.model = AutoModelForCausalLM.from_pretrained(LLM_MODEL, quantization_config=q, device_map="auto")
+        self.model = AutoModelForCausalLM.from_pretrained(
+            LLM_MODEL, quantization_config=q, device_map="auto", torch_dtype=torch.float16)
 
     def answer(self, question, hits):
         # abstain when the best reranked passage is not relevant enough

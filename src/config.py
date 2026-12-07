@@ -1,6 +1,6 @@
 EMBED_MODEL = "BAAI/bge-m3"
 RERANK_MODEL = "BAAI/bge-reranker-v2-m3"
-LLM_MODEL = "ALLaM-AI/ALLaM-7B-Instruct-preview"  # check the model card for the current name/license
+LLM_MODEL = "humain-ai/ALLaM-7B-Instruct-preview"  # Apache-2.0, not gated (org moved from ALLaM-AI)
 DOCS_DIR = "data/docs"
 INDEX_DIR = "data/index"
 CHUNK_WORDS = 120

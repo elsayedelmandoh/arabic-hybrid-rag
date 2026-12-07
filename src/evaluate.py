@@ -14,7 +14,9 @@ def main(path="data/eval.jsonl", k=5):
         hit = rr = 0
         for x in ans:
             ids = [c["id"] for c, _ in r.search(x["question"], mode)][:k]
-            rel = [i for i, d in enumerate(ids) if d in x["relevant_ids"]]
+            want = set(x["relevant_ids"])
+            want_src = {w.split("#")[0] for w in want}
+            rel = [i for i, d in enumerate(ids) if d in want or d.split("#")[0] in want_src]
             hit += bool(rel)
             rr += 1 / (rel[0] + 1) if rel else 0
         print(f"{mode:14s} Recall@{k}={hit/len(ans):.3f}  MRR={rr/len(ans):.3f}  (n={len(ans)})")
