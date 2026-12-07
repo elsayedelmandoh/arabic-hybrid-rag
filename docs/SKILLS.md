@@ -81,7 +81,7 @@ Arabic text -> normalize -> chunk -> BM25 + bge-m3 dense -> RRF fusion -> bge-re
 
 ## 10. Observability: Langfuse and LangSmith (Phase 2)
 - What: tracing (one trace per question with nested spans and latency), datasets, scored experiments.
-- Code in the repo: only `src/eval_langsmith.py` (LangSmith dataset + `retrieval_hit` evaluator), `requirements-observability.txt`, `.env.example`. **There is no Langfuse code in `src/` yet.** Langfuse steps (tracing with `@observe`, datasets, scores) exist only as instructions in `docs/arabic-rag-and-observability-projects.md`, Project 2, Steps 1-2. LangSmith tracing (`@traceable`, Step 3) is also instructions only.
+- Code in the repo: `src/eval_langsmith.py` (LangSmith dataset + `retrieval_hit` evaluator), `src/tracing.py` (optional Langfuse tracing of retrieval and generation, off unless both keys are set), `requirements-observability.txt`, `.env.example`, and the walkthrough in `docs/OBSERVABILITY.md`. Langfuse datasets and scores, and LangSmith tracing with `@traceable` (Step 3), are still instructions only in `docs/arabic-rag-and-observability-projects.md`.
 - Run and understand:
   - [ ] Create free accounts, put keys in `.env` (never commit it).
   - [ ] Add Langfuse tracing to the pipeline yourself, ask 10 questions, find the slowest span in the UI.
