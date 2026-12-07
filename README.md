@@ -231,6 +231,6 @@ No license file is included yet, so the code is not licensed for reuse.
 
 ## Author
 
-developed by
+Developed by
 
-* elsayed elmandoh - nlp/llm engineer - [elsayedelmandoh.github.io](https://elsayedelmandoh.github.io/)
+* Elsayed Elmandoh - NLP/LLM Engineer - [elsayedelmandoh.github.io](https://elsayedelmandoh.github.io/)
