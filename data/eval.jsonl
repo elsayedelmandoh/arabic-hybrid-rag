@@ -1,2 +1,42 @@
-{"question": "مثال: ما هي مدة الإرجاع؟", "relevant_ids": ["policy.txt#0"]}
-{"question": "مثال سؤال خارج المصادر", "relevant_ids": [], "answerable": false}
+{"question": "ما المهام التي ترتبط عادة بالذكاء البشري حسب تعريف الذكاء الاصطناعي؟", "relevant_ids": ["01_ذكاء_اصطناعي.txt"], "answerable": true, "gold": "التعلم والاستدلال وحل المشكلات والإدراك واتخاذ القرار"}
+{"question": "ما المستويان الأساسيان للتعلم في تعلم الآلة؟", "relevant_ids": ["02_تعلم_الآلة.txt"], "answerable": true, "gold": "الاستقرائي والاستنتاجي"}
+{"question": "إلى أي شيء تشير صفة «عميق» في التعلم العميق؟", "relevant_ids": ["03_تعلم_عميق.txt"], "answerable": true, "gold": "استخدام طبقات متعددة"}
+{"question": "ما الاسم الذي يطلق على الرقاقات المصممة فيزيائياً لمحاكاة عمل العصبونات؟", "relevant_ids": ["04_شبكة_عصبونية_اصطناعية.txt"], "answerable": true, "gold": "التلدين العصبي"}
+{"question": "أي جمعية عرّفت اللغويات الحاسوبية؟", "relevant_ids": ["05_معالجة_اللغات_الطبيعية.txt"], "answerable": true, "gold": "جمعية اللسانيات الحاسوبية"}
+{"question": "ما هدف الرؤية الحاسوبية كما يعرّفه المقال؟", "relevant_ids": ["06_رؤية_حاسوبية.txt"], "answerable": true, "gold": "بناء تطبيقات ذكية قادرة على فهم محتوى الصور"}
+{"question": "إلى ماذا يحوّل التعرف على الكلام الكلمات المنطوقة؟", "relevant_ids": ["07_تعرف_الكلام.txt"], "answerable": true, "gold": "تحويل الكلمات المنطوقة إلى نص"}
+{"question": "ما نوع البيانات التي يستخدمها التعلم بالإشراف لاستنتاج التابع؟", "relevant_ids": ["09_تعلم_مراقب.txt"], "answerable": true, "gold": "بيانات تدريبية موسومة"}
+{"question": "ما نوع المتغير الذي ينمذجه الانحدار اللوجستي؟", "relevant_ids": ["10_انحدار_لوجستي.txt"], "answerable": true, "gold": "متغير ثنائي الحد"}
+{"question": "ماذا يسمى المتغير Y في نموذج الانحدار الخطي؟", "relevant_ids": ["11_انحدار_خطي.txt"], "answerable": true, "gold": "المتغير Y بالتابع"}
+{"question": "في أي مجال من مجالات البحث تُستخدم أشجار القرار عموماً؟", "relevant_ids": ["12_شجرة_القرار.txt"], "answerable": true, "gold": "بحوث العمليات"}
+{"question": "ما نوع تعلم الآلة الذي تنتمي إليه خوارزمية آلة دعم المتجه؟", "relevant_ids": ["13_شعاع_الدعم_الآلي.txt"], "answerable": true, "gold": "تعلّم الآلة المراقب"}
+{"question": "في أي شهر وسنة أُطلق تشات جي بي تي؟", "relevant_ids": ["14_تشات_جي_بي_تي.txt"], "answerable": true, "gold": "نوفمبر 2022"}
+{"question": "على أي آلية تقوم بنية المحول في التعلم العميق؟", "relevant_ids": ["15_محول_تعلم_الآلة_.txt"], "answerable": true, "gold": "آلية الانتباه متعدد الرؤوس"}
+{"question": "كيف تكتسب نماذج اللغة الكبيرة قدراتها؟", "relevant_ids": ["16_نموذج_لغوي_كبير.txt"], "answerable": true, "gold": "تعلّم العلاقات الإحصائية"}
+{"question": "ما أول تصميم لبنية الشبكة العصبونية الالتفافية يذكره المقال؟", "relevant_ids": ["17_شبكة_عصبونية_التفافية.txt"], "answerable": true, "gold": "Le-Net 5"}
+{"question": "ما المصطلح الذي ينبغي عدم الخلط بينه وبين الترجمة الآلية؟", "relevant_ids": ["20_ترجمة_آلية.txt"], "answerable": true, "gold": "الترجمة بمساعدة الحاسوب"}
+{"question": "إلى ماذا يحوّل تعرف المحارف البصري صور النصوص؟", "relevant_ids": ["21_تعرف_المحارف_البصري.txt"], "answerable": true, "gold": "نصوص يستطيع الحاسوب معالجتها"}
+{"question": "ما الذي يتجاهله نموذج حقيبة الكلمات عند تمثيل النص؟", "relevant_ids": ["22_نموذج_حقيبة_الكلمات.txt"], "answerable": true, "gold": "القواعد اللغوية وترتيب الكلمات"}
+{"question": "على أي منظور طبيعي تعتمد الخوارزمية الوراثية؟", "relevant_ids": ["23_خوارزميات_وراثية.txt"], "answerable": true, "gold": "منظور دارويني"}
+{"question": "من نشأ المنطق الضبابي وفي أي سنة؟", "relevant_ids": ["24_منطق_ضبابي.txt"], "answerable": true, "gold": "لطفي زادة 1965"}
+{"question": "في أي عقد من القرن العشرين ابتُكرت أول أنظمة خبيرة؟", "relevant_ids": ["25_نظام_خبير.txt"], "answerable": true, "gold": "سبعينيات القرن العشرين"}
+{"question": "ما السمات التي يشير إليها مصطلح البيانات الضخمة؟", "relevant_ids": ["26_بيانات_ضخمة.txt"], "answerable": true, "gold": "حجمها وسرعتها وتنوعها"}
+{"question": "ما الخدمات التي توفرها الحوسبة السحابية دون التقيد بالموارد المحلية؟", "relevant_ids": ["27_حوسبة_سحابية.txt"], "answerable": true, "gold": "تخزين البيانات والنسخ الاحتياطي"}
+{"question": "ماذا يسمى الخبير في علم البيانات؟", "relevant_ids": ["28_علم_البيانات.txt"], "answerable": true, "gold": "عالم بيانات"}
+{"question": "ما الذي يتيحه إنترنت الأشياء بين الأجهزة المترابطة؟", "relevant_ids": ["29_إنترنت_الأشياء.txt"], "answerable": true, "gold": "يتيح التفاهم بين الأجهزة المترابطة"}
+{"question": "كيف يعرّف المقال الواقع الافتراضي؟", "relevant_ids": ["30_واقع_افتراضي.txt"], "answerable": true, "gold": "محاكاة الحاسوب للبيئات"}
+{"question": "بماذا تُقاس كمية البيانات في الحاسوب الكمي؟", "relevant_ids": ["31_حوسبة_كمومية.txt"], "answerable": true, "gold": "كيوبتات"}
+{"question": "ما هدف أمن الحاسوب؟", "relevant_ids": ["32_أمن_الحاسوب.txt"], "answerable": true, "gold": "حماية المعلومات والممتلكات"}
+{"question": "بماذا يهتم الجبر الخطي؟", "relevant_ids": ["33_جبر_خطي.txt"], "answerable": true, "gold": "الفضاءات المتجهية والتحويلات الخطية"}
+{"question": "بين أي قيمتين تكون قيمة الاحتمال عند الرياضيين؟", "relevant_ids": ["34_نظرية_الاحتمال.txt"], "answerable": true, "gold": "بين 0 و1"}
+{"question": "بماذا يهتم علم الإحصاء؟", "relevant_ids": ["35_إحصاء.txt"], "answerable": true, "gold": "جمع وصف وتفسير البيانات"}
+{"question": "كم سعر تذكرة القطار من القاهرة إلى الإسكندرية؟", "relevant_ids": [], "answerable": false}
+{"question": "ما هي مدة الإرجاع في سياسة الاستبدال؟", "relevant_ids": [], "answerable": false}
+{"question": "من كتب رواية «مئة عام من العزلة»؟", "relevant_ids": [], "answerable": false}
+{"question": "ما أعلى قمة جبلية في مصر؟", "relevant_ids": [], "answerable": false}
+{"question": "كم عدد سكان القاهرة حسب تعداد 2024؟", "relevant_ids": [], "answerable": false}
+{"question": "ما موعد تسليم مشروع التخرج النهائي؟", "relevant_ids": [], "answerable": false}
+{"question": "أي شركة طورت نظام أندرويد؟", "relevant_ids": [], "answerable": false}
+{"question": "ما الرمز البريدي لمدينة أسوان؟", "relevant_ids": [], "answerable": false}
+{"question": "كيف أحجز موعداً في السفارة الألمانية بالقاهرة؟", "relevant_ids": [], "answerable": false}
+{"question": "ما أفضل جامعة لدراسة الطب في مصر؟", "relevant_ids": [], "answerable": false}

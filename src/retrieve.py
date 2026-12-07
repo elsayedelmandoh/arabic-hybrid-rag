@@ -9,10 +9,29 @@ from ingest import tokenize
 class HybridRetriever:
     def __init__(self):
         self.chunks = json.load(open(f"{INDEX_DIR}/chunks.json", encoding="utf-8"))
-        self.emb = np.load(f"{INDEX_DIR}/emb.npy")
+        self._emb = None
         self.bm25 = BM25Okapi([tokenize(c["text"]) for c in self.chunks])
-        self.embedder = SentenceTransformer(EMBED_MODEL)
-        self.reranker = CrossEncoder(RERANK_MODEL)
+        self._embedder = None
+        self._reranker = None
+
+    @property
+    def emb(self):
+        if self._emb is None:
+            self._emb = np.load(f"{INDEX_DIR}/emb.npy")
+        return self._emb
+
+    # lazy so a BM25-only run never loads a 2 GB encoder
+    @property
+    def embedder(self):
+        if self._embedder is None:
+            self._embedder = SentenceTransformer(EMBED_MODEL)
+        return self._embedder
+
+    @property
+    def reranker(self):
+        if self._reranker is None:
+            self._reranker = CrossEncoder(RERANK_MODEL)
+        return self._reranker
 
     def bm25_rank(self, q, k):
         s = self.bm25.get_scores(tokenize(q))
