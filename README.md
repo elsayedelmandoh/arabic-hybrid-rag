@@ -16,6 +16,7 @@ Arabic question answering over your own documents: hybrid retrieval, cross-encod
   - [Evaluation](#evaluation)
   - [Generation results (answer quality)](#generation-results-answer-quality)
   - [Screenshots](#screenshots)
+  - [Demo: one real run](#demo-one-real-run)
 * [Setup](#setup)
   - [0. Prerequisites](#0-prerequisites)
   - [1. Clone the Repository](#1-clone-the-repository)
@@ -130,6 +131,13 @@ Retrieval and the abstention gate on the committed corpus, run on CPU:
 ![Chunk-level retrieval ablation table](docs/images/retrieval-ablation.png)
 *The chunk-level ablation on the 42-question eval set: BM25, bge-m3 dense, hybrid RRF and hybrid plus reranking, with abstention accuracy on the 10 unanswerable questions.*
 
+
+### Demo: one real run
+
+The `ask.py` CLI end to end on the committed corpus, on a CPU-only machine: the gate opening, the five reranked passages with their chunk ids and reranker scores, and the citations line.
+
+![A real run of src/ask.py: hybrid retrieval, reranking, the abstention gate and the citations line](docs/images/ask-cli-demo.gif)
+*A real run of `src/ask.py`, captured on a CPU-only machine and played back at 1.5x (the run itself took 16.6 s). This is the retrieval path ending at the citations line; the generated answer needs a GPU and is not part of this clip. Full-length mp4: [ask-cli-demo.mp4](docs/images/ask-cli-demo.mp4).*
 
 ## Setup
 
