@@ -2,7 +2,7 @@
 
 `arabic_hybrid_rag_colab.ipynb` runs this project end to end on a free Colab T4: BM25 + bge-m3 dense retrieval, RRF fusion, bge-reranker-v2-m3, then ALLaM-7B in 4-bit answering with `[n]` citations, over a small built-in Arabic corpus.
 
-It is self-contained on purpose: the pipeline code is written out in the cells (same functions as `src/`), so it runs without cloning this private repo and without a Hugging Face token.
+It is self-contained on purpose: the pipeline code is written out in the cells (same functions as `src/`), so it runs without cloning the repo and without a Hugging Face token.
 
 ## How to run
 
@@ -29,9 +29,9 @@ The notebook frees the embedding model and the reranker before loading the 7B, s
 
 ## What it does not do
 
-- It does not run `src/evaluate.py`. The Recall@k / MRR numbers for the CV come from the ablation on your own `data/eval.jsonl`, not from this demo.
+- It does not run `src/evaluate.py`. The Recall@k / MRR numbers in the README come from the ablation on `data/eval.jsonl`, not from this demo.
 - The sample corpus is five short documents. Replace `DOCS` in cell 3 with real Arabic files, or mount Drive.
 
 ## Note on the model id
 
-`src/config.py` says `ALLaM-AI/ALLaM-7B-Instruct-preview`; the model now lives at `humain-ai/ALLaM-7B-Instruct-preview` (the org was renamed). The old id still resolves, but the notebook uses the current one.
+`src/config.py` and the notebook both use `humain-ai/ALLaM-7B-Instruct-preview`. The org was renamed from `ALLaM-AI`, and the old id still resolves, but the current one is used everywhere here.
