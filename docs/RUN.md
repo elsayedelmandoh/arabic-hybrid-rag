@@ -1,12 +1,12 @@
 # ابدأ Arabic RAG — خطوة بخطوة
 
-المشروع: `elsayedelmandoh/arabic-hybrid-rag` (private). الكود موجود وجاهز، بس محتاج 4 تعديلات صغيرة + الداتا والأسئلة.
+المشروع: `elsayedelmandoh/arabic-hybrid-rag`. الكود موجود وجاهز، بس محتاج 4 تعديلات صغيرة + الداتا والأسئلة.
 
 ## قبل ما تبدأ
 
 - **محتاج GPU.** اللابتوب مش هيعرف يشغّل ALLaM-7B. استخدم Colab المجاني (T4، 16 جيجا) — كفاية للـ4-bit.
 - **مفيش أي مفتاح مدفوع.** ALLaM-7B-Instruct-preview ترخيصه Apache-2.0 ومش gated (مش محتاج توافق ولا HF token). bge-m3 وbge-reranker-v2-m3 مفتوحين. Langfuse وLangSmith ليهم free tier (Phase 2، بعدين).
-- الريبو private، فمش هتعمل clone جوه Colab من غير token. الحل: نزّل ZIP من صفحة الريبو وارفعه.
+- الريبو بقى public، فتقدر تعمل clone جوه Colab من غير token: `!git clone https://github.com/elsayedelmandoh/arabic-hybrid-rag.git`. أو نزّل ZIP من صفحة الريبو وارفعه.
 
 ## 0) حضّر Colab والكود (10 دقايق)
 
