@@ -10,23 +10,28 @@ Arabic question answering over your own documents: hybrid retrieval, cross-encod
 
 ## Table of Contents
 * [Overview](#overview)
+  - [How it works](#how-it-works)
+  - [Evaluation](#evaluation)
+  - [Generation results (answer quality)](#generation-results-answer-quality)
 * [Key Features](#key-features)
 * [Setup](#setup)
   - [0. Prerequisites](#0-prerequisites)
   - [1. Clone the Repository](#1-clone-the-repository)
   - [2. Create the Environment](#2-create-the-environment)
   - [3. Environment Variables](#3-environment-variables)
-  - [4. Usage](#usage)
+  - [4. Usage](#4-usage)
 * [Project Structure](#project-structure)
 * [Contributing](#contributing)
 * [Author](#author)
+* [License](#license)
+* [Status](#status)
 
 
 ## Overview
 * **Problem:** Arabic question answering over a private corpus fails in two ways: lexical search misses paraphrases, dense search misses exact terms, and a model that always answers will happily answer from nothing when the retrieved passages are irrelevant.
 * **Goal:** a retrieval pipeline that answers only from your own documents, shows which passages the answer came from, and refuses when the evidence is too weak.
 * **Solution:** two independent rankers (BM25 and bge-m3 dense) fused with Reciprocal Rank Fusion, a cross-encoder reranker on top, an abstention threshold on the reranker score, and ALLaM-7B generating with citations. The aha moment was the reranker path: a second sigmoid was flattening every score into a narrow band, which made the abstention gate unable to fire.
-* **Results:** on the committed corpus, hybrid plus reranking reaches Recall@5 0.875 and MRR 0.875 at chunk level, against BM25 at 0.844 / 0.712, and abstention is 1.000 on the 10 unanswerable questions.
+* **Results:** on the committed corpus, hybrid plus reranking reaches Recall@5 0.875 and MRR 0.875 at chunk level, against BM25 at 0.844 / 0.712, and abstention is 1.000 on the 10 unanswerable questions. With ALLaM-7B answering on a free T4, 0.625 of the 32 answerable questions contain the gold span and mean token F1 is 0.323.
 
 ### How it works
 
@@ -64,7 +69,27 @@ Abstention accuracy on the 10 unanswerable questions: **1.000** at the 0.35 thre
 
 `src/evaluate.py` reports the same ablation with file-level relevance, which saturates on a corpus of 32 topically distinct documents: all four configurations score Recall@5 = 1.000 and MRR = 1.000. The chunk-level numbers above are the ones that discriminate.
 
-The generation stage (ALLaM-7B, 4-bit NF4) runs on a Colab T4 GPU; the retrieval numbers above were measured on CPU. The notebook below is the way to run that stage.
+### Generation results (answer quality)
+
+`src/evaluate_generation.py` runs the whole pipeline, retrieval plus ALLaM-7B generation, over the same 42 questions and scores each answer against the gold span in `data/eval.jsonl`, after the same Arabic normalization the retriever uses. An abstention counts as a miss.
+
+```
+PYTHONPATH=src python src/evaluate_generation.py
+```
+
+Measured 2026-12-07 on a free Colab T4 (16 GB): ALLaM-7B-Instruct-preview in 4-bit NF4, greedy decoding, the top 5 reranked passages, `ABSTAIN_THRESHOLD` 0.35.
+
+| Metric | Value |
+|---|---|
+| Answer containment, 32 answerable questions | 0.625 |
+| Mean token F1, 32 answerable questions | 0.323 |
+| Questions answered without abstaining | 32 / 32 |
+| False abstentions | 0 |
+| Abstention accuracy, 10 unanswerable questions | 1.000 |
+
+Containment is strict: the gold span has to appear in the answer verbatim after normalization, so a correct paraphrase scores zero, and an answer that pads around the span counts only if the span is intact. Token F1 is word overlap with the gold span, which penalizes padding.
+
+Colab's own `transformers` (5.x) cannot load ALLaM's SentencePiece tokenizer, so that session pinned `transformers==4.46.3`, `sentence-transformers==3.3.1` and `protobuf>=7.36.1` before running. The retrieval ablation re-ran in the same T4 session and reproduced the CPU numbers above exactly. The executed notebook is [notebooks/arabic_hybrid_rag_full_eval.ipynb](notebooks/arabic_hybrid_rag_full_eval.ipynb).
 
 One bug this run exposed: `CrossEncoder` with `num_labels=1` already returns sigmoid probabilities, and `retrieve.py` applied the sigmoid a second time, which squeezed every score into 0.5-0.73 and made the abstention gate unable to fire. Fixed here; before the fix the abstention accuracy was 0.000.
 
@@ -77,31 +102,31 @@ One bug this run exposed: `CrossEncoder` with `num_labels=1` already returns sig
 * **Citations:** answers are built only from the retrieved passages and cite them as [n]; the API returns the source chunk ids and reranker scores.
 * **FastAPI endpoint:** `POST /ask` returns `answer`, `abstained` and `sources`.
 * **Retrieval ablation built in:** one command reports Recall@5 and MRR for BM25, dense, hybrid and hybrid plus reranking, at chunk and file level.
-* **Observability:** optional Langfuse and LangSmith tracing of the pipeline.
+* **Observability:** a LangSmith evaluation script (`src/eval_langsmith.py`) that uploads the eval set as a dataset and scores retrieval hits.
 * **Free stack:** bge-m3 and bge-reranker-v2-m3 are open, ALLaM-7B-Instruct-preview is Apache-2.0 and not gated, and the whole retrieval pipeline runs on CPU.
 
 
 ## Setup
 
-0. Prerequisites
+### 0. Prerequisites
 Before running this project, ensure you have the following installed:
 * [Git](https://git-scm.com/)
 * Python 3.10 or newer
 * A GPU for the 7B model. A free Colab T4 is enough with 4-bit loading (about 5 GB of weights instead of about 15 GB in fp16); CPU is not practical for generation.
 * No paid keys: bge-m3 and bge-reranker-v2-m3 are open, and ALLaM-7B-Instruct-preview is Apache-2.0 and not gated.
 
-1. Clone the Repository
+### 1. Clone the Repository
 ```bash
 git clone https://github.com/elsayedelmandoh/arabic-hybrid-rag
 cd arabic-hybrid-rag
 ```
 
-2. Create the Environment
+### 2. Create the Environment
 ```bash
 pip install -r requirements.txt
 ```
 
-3. Environment Variables
+### 3. Environment Variables
 Tracing is optional and reads these variables by name only:
 `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_HOST`, `LANGSMITH_TRACING`, `LANGSMITH_API_KEY`, `LANGSMITH_PROJECT`.
 
@@ -111,7 +136,7 @@ pip install -r requirements-observability.txt
 PYTHONPATH=src python src/eval_langsmith.py
 ```
 
-4. Usage
+### 4. Usage
 
 Add your documents and questions:
 - Put Arabic `.txt` files in `data/docs/`. Around 30 files is a reasonable starting corpus.
@@ -141,7 +166,7 @@ PYTHONPATH=src python src/evaluate.py
 
 Configuration: tunables live in `src/config.py`; the three models, chunk size and overlap, top-k before and after reranking, the RRF constant, and the abstention threshold.
 
-Colab: `notebooks/arabic_hybrid_rag_colab.ipynb` runs the pipeline end to end on a free T4 over a small built-in Arabic corpus and prints the BM25, dense, RRF and reranked rankings, the reranker scores, and the final cited answer. Upload it to Colab, choose a T4 GPU, and Run all. Steps and the memory budget: [docs/colab-notebook.md](docs/colab-notebook.md).
+Colab: `notebooks/arabic_hybrid_rag_colab.ipynb` runs the pipeline end to end on a free T4 over a small built-in Arabic corpus and prints the BM25, dense, RRF and reranked rankings, the reranker scores, and the final cited answer. Upload it to Colab, choose a T4 GPU, and Run all. Steps and the memory budget: [docs/colab-notebook.md](docs/colab-notebook.md). The executed run behind the generation numbers above is [notebooks/arabic_hybrid_rag_full_eval.ipynb](notebooks/arabic_hybrid_rag_full_eval.ipynb), kept with its outputs.
 
 `src/config.py` now uses the current `humain-ai/ALLaM-7B-Instruct-preview` id, matching the notebook.
 
@@ -150,7 +175,7 @@ Colab: `notebooks/arabic_hybrid_rag_colab.ipynb` runs the pipeline end to end on
 ```
 src/          config, ingest, retrieve, generate, the FastAPI app, and evaluation
 notebooks/    a Colab notebook that runs the whole pipeline on a free T4
-data/docs/    your Arabic .txt documents (the committed README.txt explains the format)
+data/docs/    your Arabic .txt documents (the committed corpus is listed in data/docs/SOURCES.md)
 data/eval.jsonl  labeled questions used by the evaluation
 docs/         run guide, component map, and the observability walkthrough
 ```
@@ -179,4 +204,4 @@ No license file is included yet, so the code is not licensed for reuse.
 
 ## Status
 
-Retrieval runs end to end on the committed corpus: BM25, bge-m3 dense, RRF fusion and cross-encoder reranking all produced the numbers above on 2026-12-07, on CPU. Generation with ALLaM-7B runs on a Colab T4 GPU (4-bit NF4, about 5 GB of weights), which is what `src/generate.py` and the `/ask` endpoint need.
+Retrieval runs end to end on the committed corpus: BM25, bge-m3 dense, RRF fusion and cross-encoder reranking produced the numbers above on 2026-12-07, on CPU. Generation with ALLaM-7B ran the same day on a free Colab T4 (4-bit NF4, about 5 GB of weights) and produced the generation table above, over the same 42 questions.
