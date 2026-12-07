@@ -28,6 +28,7 @@ pip install -r requirements.txt
 ## Add your documents and questions
 
 - Put Arabic `.txt` files in `data/docs/`. Around 30 files is a reasonable starting corpus.
+- The corpus committed here is 32 Arabic Wikipedia articles about AI, machine learning and the computing topics around them, licensed CC BY-SA 4.0; `data/docs/SOURCES.md` lists every article and `tools/fetch_corpus.py` rebuilds them.
 - Write `data/eval.jsonl`, one JSON object per line:
   - `{"question": "...", "relevant_ids": ["policy.txt#0"]}`
   - and for questions the corpus cannot answer: `{"question": "...", "relevant_ids": [], "answerable": false}`
