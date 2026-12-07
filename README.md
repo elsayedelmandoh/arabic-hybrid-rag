@@ -20,6 +20,7 @@ Arabic question answering over your own documents: hybrid retrieval, cross-encod
   - [2. Create the Environment](#2-create-the-environment)
   - [3. Environment Variables](#3-environment-variables)
   - [4. Usage](#4-usage)
+* [Screenshots](#screenshots)
 * [Project Structure](#project-structure)
 * [Contributing](#contributing)
 * [Author](#author)
@@ -159,6 +160,12 @@ curl -X POST localhost:8000/ask -H 'content-type: application/json' -d '{"questi
 ```
 The response carries `answer`, `abstained`, and the `sources` (chunk id and reranker score) the answer was built from.
 
+Ask a single question from the command line, with the same retrieval, reranking and abstention gate the API uses:
+```bash
+PYTHONPATH=src python src/ask.py "ما المستويان الأساسيان للتعلم في تعلم الآلة؟"
+```
+It prints the retrieved passages with their source documents, chunk ids and reranker scores, the gate decision, and the citations.
+
 Run the retrieval ablation:
 ```bash
 PYTHONPATH=src python src/evaluate.py
@@ -171,9 +178,22 @@ Colab: `notebooks/arabic_hybrid_rag_colab.ipynb` runs the pipeline end to end on
 `src/config.py` now uses the current `humain-ai/ALLaM-7B-Instruct-preview` id, matching the notebook.
 
 
+## Screenshots
+
+Retrieval and the abstention gate on the committed corpus, run on CPU:
+
+![An answerable question: five reranked passages with their chunk ids, reranker scores and citations](docs/images/retrieval-answerable-question.png)
+*An answerable question. BM25 and bge-m3 each rank 20 passages, RRF fuses them, the cross-encoder reranks the top 20 and keeps 5, and the best reranker score (1.0000) opens the 0.35 gate.*
+
+![A question the corpus cannot answer, refused by the abstention gate](docs/images/retrieval-abstained-question.png)
+*A question the corpus cannot answer. The best reranker score (0.0000) falls below 0.35, so the gate closes and the pipeline refuses instead of answering.*
+
+![Chunk-level retrieval ablation table](docs/images/retrieval-ablation.png)
+*The chunk-level ablation on the 42-question eval set: BM25, bge-m3 dense, hybrid RRF and hybrid plus reranking, with abstention accuracy on the 10 unanswerable questions.*
+
 ## Project Structure
 ```
-src/          config, ingest, retrieve, generate, the FastAPI app, and evaluation
+src/          config, ingest, retrieve, generate, the FastAPI app, the ask.py CLI, and evaluation
 notebooks/    a Colab notebook that runs the whole pipeline on a free T4
 data/docs/    your Arabic .txt documents (the committed corpus is listed in data/docs/SOURCES.md)
 data/eval.jsonl  labeled questions used by the evaluation
