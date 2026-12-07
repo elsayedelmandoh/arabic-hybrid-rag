@@ -28,6 +28,7 @@ pip install -r requirements.txt
 ## Add your documents and questions
 
 - Put Arabic `.txt` files in `data/docs/`. Around 30 files is a reasonable starting corpus.
+- The corpus committed here is 32 Arabic Wikipedia articles about AI, machine learning and the computing topics around them, licensed CC BY-SA 4.0; `data/docs/SOURCES.md` lists every article and `tools/fetch_corpus.py` rebuilds them.
 - Write `data/eval.jsonl`, one JSON object per line:
   - `{"question": "...", "relevant_ids": ["policy.txt#0"]}`
   - and for questions the corpus cannot answer: `{"question": "...", "relevant_ids": [], "answerable": false}`
@@ -73,16 +74,30 @@ PYTHONPATH=src python src/evaluate.py
 
 Recall@5 is the share of questions whose relevant chunk appears in the top 5. MRR is the mean reciprocal rank of the first relevant chunk. Both measure retrieval only, not answer quality.
 
-No numbers are recorded here yet. The code has been syntax-checked but not run end to end with the models, so the table below is deliberately empty. Run the command above on your own corpus to fill it.
+### Results
+
+Measured 2026-12-07 on the committed corpus (32 documents, 415 chunks) and eval set (32 answerable questions plus 10 unanswerable ones), on **CPU only, no GPU**: bge-m3 and the reranker ran in float32 on one core and the full ablation took about an hour. A T4 run should be close but will not be bit-identical.
+
+Relevance is chunk-level: a retrieved chunk counts only if it contains the question's answer span.
+
+```
+PYTHONPATH=src python src/evaluate_span.py data/eval.jsonl
+```
 
 | Method | Recall@5 | MRR |
 |---|---|---|
-| BM25 | | |
-| bge-m3 dense | | |
-| Hybrid (RRF) | | |
-| Hybrid + rerank | | |
+| BM25 | 0.844 | 0.712 |
+| bge-m3 dense | 0.875 | 0.875 |
+| Hybrid (RRF) | 0.875 | 0.812 |
+| Hybrid + rerank | 0.875 | 0.875 |
 
-Abstention accuracy:
+Abstention accuracy on the 10 unanswerable questions: **1.000** at the 0.35 threshold.
+
+`src/evaluate.py` reports the same ablation with file-level relevance, which saturates on a corpus of 32 topically distinct documents: all four configurations score Recall@5 = 1.000 and MRR = 1.000. The chunk-level numbers above are the ones that discriminate.
+
+**Not run: the ALLaM-7B generation step.** It needs a GPU (4-bit NF4, about 5 GB of weights); this run had none, so `src/generate.py`, the `/ask` endpoint and answer quality are still untested end to end. The Colab notebook below is the way to run that part.
+
+One bug this run exposed: `CrossEncoder` with `num_labels=1` already returns sigmoid probabilities, and `retrieve.py` applied the sigmoid a second time, which squeezed every score into 0.5-0.73 and made the abstention gate unable to fire. Fixed here; before the fix the abstention accuracy was 0.000.
 
 ## Repository layout
 
@@ -98,7 +113,7 @@ docs/         run guide, component map, and the observability walkthrough
 
 `notebooks/arabic_hybrid_rag_colab.ipynb` runs the pipeline end to end on a free T4 over a small built-in Arabic corpus and prints the BM25, dense, RRF and reranked rankings, the reranker scores, and the final cited answer. Upload it to Colab, choose a T4 GPU, and Run all. Steps and the memory budget: [docs/colab-notebook.md](docs/colab-notebook.md).
 
-Note: the notebook loads `humain-ai/ALLaM-7B-Instruct-preview`, while `src/config.py` still carries the older `ALLaM-AI/...` id.
+`src/config.py` now uses the current `humain-ai/ALLaM-7B-Instruct-preview` id, matching the notebook.
 
 ## License
 
@@ -106,4 +121,4 @@ No license file is included yet, so the code is not licensed for reuse.
 
 ## Status
 
-Syntax-checked only, not yet run end to end with the models. Expect small fixes.
+Retrieval runs end to end on the committed corpus: BM25, bge-m3 dense, RRF fusion and cross-encoder reranking all produced the numbers above on 2026-12-07, on CPU. Generation with ALLaM-7B has not been run yet (needs a GPU); treat `src/generate.py` and the API as untested until the Colab notebook has been run once.

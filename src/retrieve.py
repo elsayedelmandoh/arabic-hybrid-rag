@@ -9,10 +9,29 @@ from ingest import tokenize
 class HybridRetriever:
     def __init__(self):
         self.chunks = json.load(open(f"{INDEX_DIR}/chunks.json", encoding="utf-8"))
-        self.emb = np.load(f"{INDEX_DIR}/emb.npy")
+        self._emb = None
         self.bm25 = BM25Okapi([tokenize(c["text"]) for c in self.chunks])
-        self.embedder = SentenceTransformer(EMBED_MODEL)
-        self.reranker = CrossEncoder(RERANK_MODEL)
+        self._embedder = None
+        self._reranker = None
+
+    @property
+    def emb(self):
+        if self._emb is None:
+            self._emb = np.load(f"{INDEX_DIR}/emb.npy")
+        return self._emb
+
+    # lazy so a BM25-only run never loads a 2 GB encoder
+    @property
+    def embedder(self):
+        if self._embedder is None:
+            self._embedder = SentenceTransformer(EMBED_MODEL)
+        return self._embedder
+
+    @property
+    def reranker(self):
+        if self._reranker is None:
+            self._reranker = CrossEncoder(RERANK_MODEL)
+        return self._reranker
 
     def bm25_rank(self, q, k):
         s = self.bm25.get_scores(tokenize(q))
@@ -41,7 +60,8 @@ class HybridRetriever:
         if mode == "hybrid":
             return [(self.chunks[i], None) for i in fused[:TOP_K_RERANK]]
         cand = fused[:TOP_K_RETRIEVE]
-        raw = self.reranker.predict([(q, self.chunks[i]["text"]) for i in cand])
-        probs = 1 / (1 + np.exp(-np.array(raw)))
+        # CrossEncoder(num_labels=1) already applies the sigmoid, so these are probabilities.
+        # Applying sigmoid a second time squashes them into [0.5, 0.73] and the abstention gate can never fire.
+        probs = np.asarray(self.reranker.predict([(q, self.chunks[i]["text"]) for i in cand]), dtype=float)
         order = np.argsort(-probs)[:TOP_K_RERANK]
         return [(self.chunks[cand[o]], float(probs[o])) for o in order]
