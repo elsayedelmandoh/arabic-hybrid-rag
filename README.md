@@ -10,16 +10,21 @@ Arabic question answering over your own documents: hybrid retrieval, cross-encod
 
 ## Table of Contents
 * [Overview](#overview)
+  - [How it works](#how-it-works)
+  - [Evaluation](#evaluation)
+  - [Generation results (answer quality)](#generation-results-answer-quality)
 * [Key Features](#key-features)
 * [Setup](#setup)
   - [0. Prerequisites](#0-prerequisites)
   - [1. Clone the Repository](#1-clone-the-repository)
   - [2. Create the Environment](#2-create-the-environment)
   - [3. Environment Variables](#3-environment-variables)
-  - [4. Usage](#usage)
+  - [4. Usage](#4-usage)
 * [Project Structure](#project-structure)
 * [Contributing](#contributing)
 * [Author](#author)
+* [License](#license)
+* [Status](#status)
 
 
 ## Overview
@@ -97,31 +102,31 @@ One bug this run exposed: `CrossEncoder` with `num_labels=1` already returns sig
 * **Citations:** answers are built only from the retrieved passages and cite them as [n]; the API returns the source chunk ids and reranker scores.
 * **FastAPI endpoint:** `POST /ask` returns `answer`, `abstained` and `sources`.
 * **Retrieval ablation built in:** one command reports Recall@5 and MRR for BM25, dense, hybrid and hybrid plus reranking, at chunk and file level.
-* **Observability:** optional Langfuse and LangSmith tracing of the pipeline.
+* **Observability:** a LangSmith evaluation script (`src/eval_langsmith.py`) that uploads the eval set as a dataset and scores retrieval hits.
 * **Free stack:** bge-m3 and bge-reranker-v2-m3 are open, ALLaM-7B-Instruct-preview is Apache-2.0 and not gated, and the whole retrieval pipeline runs on CPU.
 
 
 ## Setup
 
-0. Prerequisites
+### 0. Prerequisites
 Before running this project, ensure you have the following installed:
 * [Git](https://git-scm.com/)
 * Python 3.10 or newer
 * A GPU for the 7B model. A free Colab T4 is enough with 4-bit loading (about 5 GB of weights instead of about 15 GB in fp16); CPU is not practical for generation.
 * No paid keys: bge-m3 and bge-reranker-v2-m3 are open, and ALLaM-7B-Instruct-preview is Apache-2.0 and not gated.
 
-1. Clone the Repository
+### 1. Clone the Repository
 ```bash
 git clone https://github.com/elsayedelmandoh/arabic-hybrid-rag
 cd arabic-hybrid-rag
 ```
 
-2. Create the Environment
+### 2. Create the Environment
 ```bash
 pip install -r requirements.txt
 ```
 
-3. Environment Variables
+### 3. Environment Variables
 Tracing is optional and reads these variables by name only:
 `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_HOST`, `LANGSMITH_TRACING`, `LANGSMITH_API_KEY`, `LANGSMITH_PROJECT`.
 
@@ -131,7 +136,7 @@ pip install -r requirements-observability.txt
 PYTHONPATH=src python src/eval_langsmith.py
 ```
 
-4. Usage
+### 4. Usage
 
 Add your documents and questions:
 - Put Arabic `.txt` files in `data/docs/`. Around 30 files is a reasonable starting corpus.
@@ -170,7 +175,7 @@ Colab: `notebooks/arabic_hybrid_rag_colab.ipynb` runs the pipeline end to end on
 ```
 src/          config, ingest, retrieve, generate, the FastAPI app, and evaluation
 notebooks/    a Colab notebook that runs the whole pipeline on a free T4
-data/docs/    your Arabic .txt documents (the committed README.txt explains the format)
+data/docs/    your Arabic .txt documents (the committed corpus is listed in data/docs/SOURCES.md)
 data/eval.jsonl  labeled questions used by the evaluation
 docs/         run guide, component map, and the observability walkthrough
 ```
