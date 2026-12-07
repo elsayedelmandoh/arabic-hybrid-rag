@@ -159,6 +159,15 @@ One trace per question then shows:
 * a **`generate`** generation with the exact prompt the model saw (system instruction, the numbered passages, the question), the answer, the model id, token usage and the abstention decision;
 * the latency of both stages, so the slow one is visible without instrumenting anything else.
 
+![The Langfuse trace list: one trace per question with its total latency](docs/images/langfuse-trace-list.png)
+*The trace list. Each row is one question, with its total latency.*
+
+![One trace opened: the ask span with its retrieve and generate children](docs/images/langfuse-trace-detail.png)
+*One trace opened. `retrieve` took 1.06 s and returned the five passages with their chunk ids, source documents and reranker scores; `generate` took 2.01 s.*
+
+![The generate span: the prompt sent to ALLaM and the answer it returned](docs/images/langfuse-trace-answer.png)
+*The `generate` span: the system instruction, the five numbered passages and the question went in, and the cited answer came out. Captured from a real run on a free Colab T4.*
+
 `src/ask.py` stops at the citations line, so it traces retrieval only. `POST /ask`, or the Colab snippet in [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md), traces generation too, and a question the corpus cannot answer is traced with the gate closed and the refusal recorded as the output.
 
 Steps and what to look for in the UI: [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md).
