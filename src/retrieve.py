@@ -5,6 +5,7 @@ from rank_bm25 import BM25Okapi
 from sentence_transformers import SentenceTransformer, CrossEncoder
 from config import *
 from ingest import tokenize
+from tracing import observe, update_span
 
 class HybridRetriever:
     def __init__(self):
@@ -48,7 +49,26 @@ class HybridRetriever:
                 scores[idx] = scores.get(idx, 0) + 1 / (RRF_K + pos + 1)
         return [i for i, _ in sorted(scores.items(), key=lambda x: -x[1])]
 
+    @observe(name="retrieve", as_type="retriever")
     def search(self, q, mode="hybrid_rerank"):
+        """Same passages as `_search`, wrapped in one Langfuse span when tracing is on."""
+        hits = self._search(q, mode)
+        update_span(
+            input={"question": q, "mode": mode},
+            output=[
+                {"chunk_id": c["id"], "source": c["source"], "reranker": s, "text": c["text"]}
+                for c, s in hits
+            ],
+            metadata={
+                "corpus_chunks": len(self.chunks),
+                "top_k_retrieve": TOP_K_RETRIEVE,
+                "top_k_rerank": TOP_K_RERANK,
+                "abstain_threshold": ABSTAIN_THRESHOLD,
+            },
+        )
+        return hits
+
+    def _search(self, q, mode="hybrid_rerank"):
         """mode: bm25 | dense | hybrid | hybrid_rerank (used for ablation in evaluate.py)"""
         if mode == "bm25":
             ids = self.bm25_rank(q, TOP_K_RERANK)

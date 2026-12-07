@@ -17,6 +17,7 @@ Arabic question answering over your own documents: hybrid retrieval, cross-encod
   - [Generation results (answer quality)](#generation-results-answer-quality)
   - [Screenshots](#screenshots)
   - [Demo: one real run](#demo-one-real-run)
+* [Observability with Langfuse (optional)](#observability-with-langfuse-optional)
 * [Setup](#setup)
   - [0. Prerequisites](#0-prerequisites)
   - [1. Clone the Repository](#1-clone-the-repository)
@@ -45,7 +46,7 @@ Arabic question answering over your own documents: hybrid retrieval, cross-encod
 * **Citations:** answers are built only from the retrieved passages and cite them as [n]; the API returns the source chunk ids and reranker scores.
 * **FastAPI endpoint:** `POST /ask` returns `answer`, `abstained` and `sources`.
 * **Retrieval ablation built in:** one command reports Recall@5 and MRR for BM25, dense, hybrid and hybrid plus reranking, at chunk and file level.
-* **Observability:** a LangSmith evaluation script (`src/eval_langsmith.py`) that uploads the eval set as a dataset and scores retrieval hits.
+* **Observability:** a LangSmith evaluation script (`src/eval_langsmith.py`) that uploads the eval set as a dataset and scores retrieval hits, plus optional Langfuse tracing of retrieval and generation (`src/tracing.py`) that is off unless you set its keys.
 * **Free stack:** bge-m3 and bge-reranker-v2-m3 are open, ALLaM-7B-Instruct-preview is Apache-2.0 and not gated, and the whole retrieval pipeline runs on CPU.
 
 
@@ -138,6 +139,38 @@ The `ask.py` CLI end to end on the committed corpus, on a CPU-only machine: the 
 
 ![A real run of src/ask.py: hybrid retrieval, reranking, the abstention gate and the citations line](docs/images/ask-cli-demo.gif)
 *A real run of `src/ask.py`, captured on a CPU-only machine and played back at 1.5x (the run itself took 16.6 s). This is the retrieval path ending at the citations line; the generated answer needs a GPU and is not part of this clip. Full-length mp4: [ask-cli-demo.mp4](docs/images/ask-cli-demo.mp4).*
+
+## Observability with Langfuse (optional)
+
+Tracing is off unless you turn it on. With `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` unset, `src/tracing.py` imports nothing from langfuse and hands every decorated function back unchanged: the default run is the same code path as before, fully offline, and no request leaves the machine.
+
+To enable it:
+
+```bash
+pip install -r requirements-observability.txt
+export LANGFUSE_PUBLIC_KEY=pk-lf-...      # or put both in .env
+export LANGFUSE_SECRET_KEY=sk-lf-...
+PYTHONPATH=src python src/ask.py "ما المستويان الأساسيان للتعلم في تعلم الآلة؟"
+```
+
+One trace per question then shows:
+
+* a **`retrieve`** span with the five reranked passages, their chunk ids, source documents, reranker scores and full text, plus the corpus size and top-k settings;
+* a **`generate`** generation with the exact prompt the model saw (system instruction, the numbered passages, the question), the answer, the model id, token usage and the abstention decision;
+* the latency of both stages, so the slow one is visible without instrumenting anything else.
+
+![The Langfuse trace list: one trace per question with its total latency](docs/images/langfuse-trace-list.png)
+*The trace list. Each row is one question, with its total latency.*
+
+![One trace opened: the ask span with its retrieve and generate children](docs/images/langfuse-trace-detail.png)
+*One trace opened. `retrieve` took 1.06 s and returned the five passages with their chunk ids, source documents and reranker scores; `generate` took 2.01 s.*
+
+![The generate span: the prompt sent to ALLaM and the answer it returned](docs/images/langfuse-trace-answer.png)
+*The `generate` span: the system instruction, the five numbered passages and the question went in, and the cited answer came out. Captured from a real run on a free Colab T4.*
+
+`src/ask.py` stops at the citations line, so it traces retrieval only. `POST /ask`, or the Colab snippet in [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md), traces generation too, and a question the corpus cannot answer is traced with the gate closed and the refusal recorded as the output.
+
+Steps and what to look for in the UI: [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md).
 
 ## Setup
 

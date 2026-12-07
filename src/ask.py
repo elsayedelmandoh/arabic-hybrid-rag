@@ -37,6 +37,7 @@ if os.environ.get("RAG_BF16") == "1":
 
 from config import ABSTAIN_THRESHOLD, TOP_K_RERANK, TOP_K_RETRIEVE  # noqa: E402
 from retrieve import HybridRetriever  # noqa: E402
+from tracing import flush, observe, update_span  # noqa: E402
 
 if os.environ.get("RAG_BF16") == "1":
     import retrieve
@@ -74,11 +75,13 @@ def search_low_ram(retriever, question):
     return retriever.search(question)
 
 
+@observe(name="ask")
 def main():
     parser = argparse.ArgumentParser(description="Ask one question over the committed corpus.")
     parser.add_argument("question")
     parser.add_argument("--threshold", type=float, default=ABSTAIN_THRESHOLD)
     args = parser.parse_args()
+    update_span(input={"question": args.question})
 
     t0 = time.time()
     retriever = HybridRetriever()
@@ -113,6 +116,7 @@ def main():
 
     print()
     print(f"citations  {', '.join(c['id'] for c, _ in hits)}")
+    flush()
     return 0
 
 
