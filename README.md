@@ -166,13 +166,11 @@ Contributions are welcome! If you'd like to improve this project, please follow 
 4. Push to your fork (git push origin feature/my-new-feature)
 5. Open a pull request.
 
-
 ## Author
 
 developed by
 
 * elsayed elmandoh - nlp/llm engineer - [elsayedelmandoh.github.io](https://elsayedelmandoh.github.io/)
-
 
 ## License
 
