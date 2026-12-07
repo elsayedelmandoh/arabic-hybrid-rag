@@ -8,4 +8,4 @@ CHUNK_OVERLAP = 30
 TOP_K_RETRIEVE = 20   # per retriever, before fusion
 TOP_K_RERANK = 5      # kept after reranking
 RRF_K = 60
-ABSTAIN_THRESHOLD = 0.35  # tune on your validation set (reranker score after sigmoid)
+ABSTAIN_THRESHOLD = 0.35  # cross-encoder probability below which the pipeline abstains; tune on your own eval set

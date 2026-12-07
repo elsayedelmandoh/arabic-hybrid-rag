@@ -60,7 +60,8 @@ class HybridRetriever:
         if mode == "hybrid":
             return [(self.chunks[i], None) for i in fused[:TOP_K_RERANK]]
         cand = fused[:TOP_K_RETRIEVE]
-        raw = self.reranker.predict([(q, self.chunks[i]["text"]) for i in cand])
-        probs = 1 / (1 + np.exp(-np.array(raw)))
+        # CrossEncoder(num_labels=1) already applies the sigmoid, so these are probabilities.
+        # Applying sigmoid a second time squashes them into [0.5, 0.73] and the abstention gate can never fire.
+        probs = np.asarray(self.reranker.predict([(q, self.chunks[i]["text"]) for i in cand]), dtype=float)
         order = np.argsort(-probs)[:TOP_K_RERANK]
         return [(self.chunks[cand[o]], float(probs[o])) for o in order]
