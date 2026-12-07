@@ -4,7 +4,7 @@ Arabic question answering over your own documents.
 
 Pipeline: normalize Arabic -> chunk -> BM25 and bge-m3 dense retrieval -> RRF fusion -> bge-reranker-v2-m3 -> abstain if the top score is below a threshold -> ALLaM-7B (4-bit NF4) answers with [n] citations.
 
-Every skill used here, where it is in the code, and the checklist to finish before putting it on your CV: [docs/SKILLS.md](docs/SKILLS.md).
+Every component used here, where it lives in the code, and how to verify it: [docs/SKILLS.md](docs/SKILLS.md).
 
 ## Run
 ```
@@ -29,7 +29,7 @@ PYTHONPATH=src python src/eval_langsmith.py
 ```
 
 ## Status
-The code is syntax-checked only, not yet run with the models. Expect small fixes. Add skills to your CV only after you run it and have your own results.
+The code is syntax-checked only, not yet run end to end with the models. Expect small fixes.
 
 ## Results
 Fill in after you run it (do not copy numbers from anywhere else):
