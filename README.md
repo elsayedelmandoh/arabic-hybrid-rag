@@ -10,22 +10,22 @@ Arabic question answering over your own documents: hybrid retrieval, cross-encod
 
 ## Table of Contents
 * [Overview](#overview)
-  - [How it works](#how-it-works)
+* [Key Features](#key-features)
+* [How it works](#how-it-works)
+* [Results](#results)
   - [Evaluation](#evaluation)
   - [Generation results (answer quality)](#generation-results-answer-quality)
-* [Key Features](#key-features)
+  - [Screenshots](#screenshots)
 * [Setup](#setup)
   - [0. Prerequisites](#0-prerequisites)
   - [1. Clone the Repository](#1-clone-the-repository)
   - [2. Create the Environment](#2-create-the-environment)
   - [3. Environment Variables](#3-environment-variables)
   - [4. Usage](#4-usage)
-* [Screenshots](#screenshots)
 * [Project Structure](#project-structure)
 * [Contributing](#contributing)
-* [Author](#author)
 * [License](#license)
-* [Status](#status)
+* [Author](#author)
 
 
 ## Overview
@@ -33,8 +33,22 @@ Arabic question answering over your own documents: hybrid retrieval, cross-encod
 * **Goal:** a retrieval pipeline that answers only from your own documents, shows which passages the answer came from, and refuses when the evidence is too weak.
 * **Solution:** two independent rankers (BM25 and bge-m3 dense) fused with Reciprocal Rank Fusion, a cross-encoder reranker on top, an abstention threshold on the reranker score, and ALLaM-7B generating with citations. The aha moment was the reranker path: a second sigmoid was flattening every score into a narrow band, which made the abstention gate unable to fire.
 * **Results:** on the committed corpus, hybrid plus reranking reaches Recall@5 0.875 and MRR 0.875 at chunk level, against BM25 at 0.844 / 0.712, and abstention is 1.000 on the 10 unanswerable questions. With ALLaM-7B answering on a free T4, 0.625 of the 32 answerable questions contain the gold span and mean token F1 is 0.323.
+* **Status:** retrieval runs end to end on the committed corpus: BM25, bge-m3 dense, RRF fusion and cross-encoder reranking produced the numbers in [Results](#results) on 2026-12-07, on CPU. Generation with ALLaM-7B ran the same day on a free Colab T4 (4-bit NF4, about 5 GB of weights) and produced the generation table there too, over the same 42 questions.
 
-### How it works
+
+## Key Features
+* **Hybrid retrieval:** BM25 and bge-m3 dense ranking run independently and are fused with Reciprocal Rank Fusion, so exact Arabic terms and paraphrases both count.
+* **Arabic-aware preprocessing:** diacritics, tatweel, alef forms, ى and ة are normalized before chunking, with overlapping 120-word chunks.
+* **Cross-encoder reranking:** `BAAI/bge-reranker-v2-m3` rescores the top 20 fused passages and keeps the top 5.
+* **Abstention gate:** questions whose best reranked score falls below 0.35 are refused instead of answered, and the gate scores 1.000 on the 10 unanswerable questions in the eval set.
+* **Citations:** answers are built only from the retrieved passages and cite them as [n]; the API returns the source chunk ids and reranker scores.
+* **FastAPI endpoint:** `POST /ask` returns `answer`, `abstained` and `sources`.
+* **Retrieval ablation built in:** one command reports Recall@5 and MRR for BM25, dense, hybrid and hybrid plus reranking, at chunk and file level.
+* **Observability:** a LangSmith evaluation script (`src/eval_langsmith.py`) that uploads the eval set as a dataset and scores retrieval hits.
+* **Free stack:** bge-m3 and bge-reranker-v2-m3 are open, ALLaM-7B-Instruct-preview is Apache-2.0 and not gated, and the whole retrieval pipeline runs on CPU.
+
+
+## How it works
 
 1. **Normalize and chunk** the Arabic text: strip diacritics and tatweel, unify the alef forms, ى to ي and ة to ه, then split into 120-word chunks with 30 words of overlap (`src/ingest.py`).
 2. **Retrieve** with two independent rankers: BM25 (lexical, `rank-bm25`) and dense embeddings from `BAAI/bge-m3`.
@@ -43,7 +57,16 @@ Arabic question answering over your own documents: hybrid retrieval, cross-encod
 5. **Abstain** instead of answering when the best reranked score is below `ABSTAIN_THRESHOLD` (0.35 in `src/config.py`).
 6. **Generate** with ALLaM-7B loaded in 4-bit NF4, answering only from the retrieved passages and citing them as [n].
 
+**Why this shape:** lexical search misses paraphrases and dense search misses exact terms, so the two rankers run independently and Reciprocal Rank Fusion combines them, which is what lets exact Arabic terms and paraphrases both count. Reranking then reads each fused passage against the question before anything is generated, and the abstention gate keys on that reranker score rather than on a retrieval score. ALLaM-7B loads in 4-bit NF4 because that is what fits a free Colab T4 (about 5 GB of weights instead of about 15 GB in fp16), and everything up to generation runs on CPU.
+
+**Parameters:** `src/config.py` holds the three model ids, chunk size and overlap, top-k before and after reranking, the RRF constant, and the abstention threshold. The model ids match the notebooks (`humain-ai/ALLaM-7B-Instruct-preview`).
+
 A component-by-component map of each stage, where it lives in the code and how to check it: [docs/SKILLS.md](docs/SKILLS.md).
+
+
+## Results
+
+Retrieval quality is measured on its own first, then the full pipeline including generation. Screenshots of both runs are at the end of this section.
 
 ### Evaluation
 
@@ -94,17 +117,18 @@ Colab's own `transformers` (5.x) cannot load ALLaM's SentencePiece tokenizer, so
 
 One bug this run exposed: `CrossEncoder` with `num_labels=1` already returns sigmoid probabilities, and `retrieve.py` applied the sigmoid a second time, which squeezed every score into 0.5-0.73 and made the abstention gate unable to fire. Fixed here; before the fix the abstention accuracy was 0.000.
 
+### Screenshots
 
-## Key Features
-* **Hybrid retrieval:** BM25 and bge-m3 dense ranking run independently and are fused with Reciprocal Rank Fusion, so exact Arabic terms and paraphrases both count.
-* **Arabic-aware preprocessing:** diacritics, tatweel, alef forms, ى and ة are normalized before chunking, with overlapping 120-word chunks.
-* **Cross-encoder reranking:** `BAAI/bge-reranker-v2-m3` rescores the top 20 fused passages and keeps the top 5.
-* **Abstention gate:** questions whose best reranked score falls below 0.35 are refused instead of answered, and the gate scores 1.000 on the 10 unanswerable questions in the eval set.
-* **Citations:** answers are built only from the retrieved passages and cite them as [n]; the API returns the source chunk ids and reranker scores.
-* **FastAPI endpoint:** `POST /ask` returns `answer`, `abstained` and `sources`.
-* **Retrieval ablation built in:** one command reports Recall@5 and MRR for BM25, dense, hybrid and hybrid plus reranking, at chunk and file level.
-* **Observability:** a LangSmith evaluation script (`src/eval_langsmith.py`) that uploads the eval set as a dataset and scores retrieval hits.
-* **Free stack:** bge-m3 and bge-reranker-v2-m3 are open, ALLaM-7B-Instruct-preview is Apache-2.0 and not gated, and the whole retrieval pipeline runs on CPU.
+Retrieval and the abstention gate on the committed corpus, run on CPU:
+
+![An answerable question: five reranked passages with their chunk ids, reranker scores and citations](docs/images/retrieval-answerable-question.png)
+*An answerable question. BM25 and bge-m3 each rank 20 passages, RRF fuses them, the cross-encoder reranks the top 20 and keeps 5, and the best reranker score (1.0000) opens the 0.35 gate.*
+
+![A question the corpus cannot answer, refused by the abstention gate](docs/images/retrieval-abstained-question.png)
+*A question the corpus cannot answer. The best reranker score (0.0000) falls below 0.35, so the gate closes and the pipeline refuses instead of answering.*
+
+![Chunk-level retrieval ablation table](docs/images/retrieval-ablation.png)
+*The chunk-level ablation on the 42-question eval set: BM25, bge-m3 dense, hybrid RRF and hybrid plus reranking, with abstention accuracy on the 10 unanswerable questions.*
 
 
 ## Setup
@@ -160,36 +184,18 @@ curl -X POST localhost:8000/ask -H 'content-type: application/json' -d '{"questi
 ```
 The response carries `answer`, `abstained`, and the `sources` (chunk id and reranker score) the answer was built from.
 
-Ask a single question from the command line, with the same retrieval, reranking and abstention gate the API uses:
+Ask a single question from the command line:
 ```bash
 PYTHONPATH=src python src/ask.py "ما المستويان الأساسيان للتعلم في تعلم الآلة؟"
 ```
 It prints the retrieved passages with their source documents, chunk ids and reranker scores, the gate decision, and the citations.
 
-Run the retrieval ablation:
-```bash
-PYTHONPATH=src python src/evaluate.py
-```
+Evaluation: `src/evaluate_span.py` (chunk-level retrieval), `src/evaluate.py` (file-level) and `src/evaluate_generation.py` (retrieval plus generation) are documented with the numbers they produce in [Results](#results).
 
-Configuration: tunables live in `src/config.py`; the three models, chunk size and overlap, top-k before and after reranking, the RRF constant, and the abstention threshold.
+Configuration: tunables live in `src/config.py`.
 
 Colab: `notebooks/arabic_hybrid_rag_colab.ipynb` runs the pipeline end to end on a free T4 over a small built-in Arabic corpus and prints the BM25, dense, RRF and reranked rankings, the reranker scores, and the final cited answer. Upload it to Colab, choose a T4 GPU, and Run all. Steps and the memory budget: [docs/colab-notebook.md](docs/colab-notebook.md). The executed run behind the generation numbers above is [notebooks/arabic_hybrid_rag_full_eval.ipynb](notebooks/arabic_hybrid_rag_full_eval.ipynb), kept with its outputs.
 
-`src/config.py` now uses the current `humain-ai/ALLaM-7B-Instruct-preview` id, matching the notebook.
-
-
-## Screenshots
-
-Retrieval and the abstention gate on the committed corpus, run on CPU:
-
-![An answerable question: five reranked passages with their chunk ids, reranker scores and citations](docs/images/retrieval-answerable-question.png)
-*An answerable question. BM25 and bge-m3 each rank 20 passages, RRF fuses them, the cross-encoder reranks the top 20 and keeps 5, and the best reranker score (1.0000) opens the 0.35 gate.*
-
-![A question the corpus cannot answer, refused by the abstention gate](docs/images/retrieval-abstained-question.png)
-*A question the corpus cannot answer. The best reranker score (0.0000) falls below 0.35, so the gate closes and the pipeline refuses instead of answering.*
-
-![Chunk-level retrieval ablation table](docs/images/retrieval-ablation.png)
-*The chunk-level ablation on the 42-question eval set: BM25, bge-m3 dense, hybrid RRF and hybrid plus reranking, with abstention accuracy on the 10 unanswerable questions.*
 
 ## Project Structure
 ```
@@ -211,17 +217,12 @@ Contributions are welcome! If you'd like to improve this project, please follow 
 4. Push to your fork (git push origin feature/my-new-feature)
 5. Open a pull request.
 
+## License
+
+No license file is included yet, so the code is not licensed for reuse.
+
 ## Author
 
 developed by
 
 * elsayed elmandoh - nlp/llm engineer - [elsayedelmandoh.github.io](https://elsayedelmandoh.github.io/)
-
-## License
-
-No license file is included yet, so the code is not licensed for reuse.
-
-
-## Status
-
-Retrieval runs end to end on the committed corpus: BM25, bge-m3 dense, RRF fusion and cross-encoder reranking produced the numbers above on 2026-12-07, on CPU. Generation with ALLaM-7B ran the same day on a free Colab T4 (4-bit NF4, about 5 GB of weights) and produced the generation table above, over the same 42 questions.
