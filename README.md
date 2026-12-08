@@ -260,7 +260,9 @@ Contributions are welcome! If you'd like to improve this project, please follow 
 
 ## License
 
-No license file is included yet, so the code is not licensed for reuse.
+MIT, copyright Elsayed Elmandoh 2026. The full text is in [LICENSE](LICENSE).
+The 32-document corpus in `data/docs/` is Arabic Wikipedia material under CC BY-SA 4.0, listed in
+`data/docs/SOURCES.md`; the MIT license covers this repository's code, not those texts.
 
 ## Author
 
