@@ -93,6 +93,8 @@ PYTHONPATH=src python src/evaluate_span.py data/eval.jsonl
 
 Abstention accuracy on the 10 unanswerable questions: **1.000** at the 0.35 threshold.
 
+Chunk size is not measured above: `config.py` fixes it at 120 words with 30 words of overlap. [docs/CHUNKING.md](docs/CHUNKING.md) sweeps five chunkings over the same four modes and eval set, with paired bootstrap intervals, and finds that chunking moves where the right passage ranks but not whether it is retrieved, and that once the cross-encoder is on top every chunking lands on the same 0.875 / 0.875.
+
 `src/evaluate.py` reports the same ablation with file-level relevance, which saturates on a corpus of 32 topically distinct documents: all four configurations score Recall@5 = 1.000 and MRR = 1.000. The chunk-level numbers above are the ones that discriminate.
 
 ### Generation results (answer quality)
