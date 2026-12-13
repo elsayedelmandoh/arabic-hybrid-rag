@@ -137,7 +137,7 @@ Retrieval and the abstention gate on the committed corpus, run on CPU:
 
 ### Demo: one real run
 
-Also on YouTube: [arabic-hybrid-rag — Hybrid Arabic RAG demo](https://youtu.be/uyyxEDvtzWA).
+Also on YouTube: [arabic-hybrid-rag - hybrid Arabic RAG demo](https://youtu.be/uyyxEDvtzWA).
 
 The `ask.py` CLI end to end on the committed corpus, on a CPU-only machine: the gate opening, the five reranked passages with their chunk ids and reranker scores, and the citations line.
 
