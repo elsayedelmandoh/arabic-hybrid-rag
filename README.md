@@ -70,6 +70,8 @@ A component-by-component map of each stage, where it lives in the code and how t
 
 Retrieval quality is measured on its own first, then the full pipeline including generation. Screenshots of both runs are at the end of this section.
 
+Kaggle notebook: https://www.kaggle.com/code/elsayedelmandoh/arabic-hybrid-retrieval-ablation - the same four retrieval configurations and the abstention gate scored on the 42-question eval set, run on Kaggle.
+
 ### Evaluation
 
 `src/evaluate.py` runs a retrieval ablation on `data/eval.jsonl` and prints Recall@5 and MRR for four configurations: BM25 only, dense only, hybrid (RRF), and hybrid plus reranking. It also reports abstention accuracy on the questions marked unanswerable.
