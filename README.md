@@ -70,6 +70,8 @@ A component-by-component map of each stage, where it lives in the code and how t
 
 Retrieval quality is measured on its own first, then the full pipeline including generation. Screenshots of both runs are at the end of this section.
 
+**Data and notebooks**
+
 Kaggle notebook: https://www.kaggle.com/code/elsayedelmandoh/arabic-hybrid-retrieval-ablation - the same four retrieval configurations and the abstention gate scored on the 42-question eval set, run on Kaggle.
 
 Dataset: [Kaggle](https://www.kaggle.com/datasets/elsayedelmandoh/arabic-ai-and-ml-corpus-with-retrieval-eval-set) and [Hugging Face](https://huggingface.co/datasets/elsayedelmandoh/arabic-ai-and-ml-corpus-with-retrieval-eval-set) - the 32-document corpus and the 42-question eval set, published in both places with the same files.
