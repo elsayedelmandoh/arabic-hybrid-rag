@@ -7,6 +7,7 @@
 
 Arabic question answering over your own documents: hybrid retrieval, cross-encoder reranking, citations, and an abstention gate that refuses when the evidence is weak.
 
+**Live demo:** https://elsayedelmandoh-arabic-hybrid-rag-demo.static.hf.space - BM25 retrieval and the retrieval eval running in the browser on this corpus; the dense encoder, the reranker and ALLaM-7B are shown there from a recorded run.
 
 ## Table of Contents
 * [Overview](#overview)
