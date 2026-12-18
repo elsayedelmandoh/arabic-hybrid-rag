@@ -72,6 +72,8 @@ Retrieval quality is measured on its own first, then the full pipeline including
 
 Kaggle notebook: https://www.kaggle.com/code/elsayedelmandoh/arabic-hybrid-retrieval-ablation - the same four retrieval configurations and the abstention gate scored on the 42-question eval set, run on Kaggle.
 
+Dataset: [Kaggle](https://www.kaggle.com/datasets/elsayedelmandoh/arabic-ai-and-ml-corpus-with-retrieval-eval-set) and [Hugging Face](https://huggingface.co/datasets/elsayedelmandoh/arabic-ai-and-ml-corpus-with-retrieval-eval-set) - the 32-document corpus and the 42-question eval set, published in both places with the same files.
+
 ### Evaluation
 
 `src/evaluate.py` runs a retrieval ablation on `data/eval.jsonl` and prints Recall@5 and MRR for four configurations: BM25 only, dense only, hybrid (RRF), and hybrid plus reranking. It also reports abstention accuracy on the questions marked unanswerable.
