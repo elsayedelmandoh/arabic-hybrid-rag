@@ -1,5 +1,7 @@
 # Arabic Hybrid RAG
 
+Weights & Biases: [arabic-hybrid-retrieval-ablation](https://forge.coreweave.com/wandb/elsayedelmandoh7/arabic-hybrid-retrieval-ablation) - the logged run.
+
 <figure align="center">
   <img src="docs/evals/figures/results.png" alt="chunk-level retrieval results: BM25, bge-m3 dense, hybrid RRF and hybrid plus reranker" width="80%">
   <figcaption>Measured chunk-level results on the 32-document Arabic corpus: Recall@5 and MRR for the four retrieval configurations, plus abstention accuracy on the 10 unanswerable questions.</figcaption>
