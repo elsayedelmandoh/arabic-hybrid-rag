@@ -1,7 +1,5 @@
 # Arabic Hybrid RAG
 
-Weights & Biases: [arabic-hybrid-retrieval-ablation](https://forge.coreweave.com/wandb/elsayedelmandoh7/arabic-hybrid-retrieval-ablation) - the logged run.
-
 <figure align="center">
   <img src="docs/evals/figures/results.png" alt="chunk-level retrieval results: BM25, bge-m3 dense, hybrid RRF and hybrid plus reranker" width="80%">
   <figcaption>Measured chunk-level results on the 32-document Arabic corpus: Recall@5 and MRR for the four retrieval configurations, plus abstention accuracy on the 10 unanswerable questions.</figcaption>
@@ -152,6 +150,8 @@ The `ask.py` CLI end to end on the committed corpus, on a CPU-only machine: the 
 
 ![A real run of src/ask.py: hybrid retrieval, reranking, the abstention gate and the citations line](docs/images/ask-cli-demo.gif)
 *A real run of `src/ask.py`, captured on a CPU-only machine and played back at 1.5x (the run itself took 16.6 s). This is the retrieval path ending at the citations line; the generated answer needs a GPU and is not part of this clip. Full-length mp4: [ask-cli-demo.mp4](docs/images/ask-cli-demo.mp4).*
+
+Weights & Biases: [arabic-hybrid-retrieval-ablation](https://forge.coreweave.com/wandb/elsayedelmandoh7/arabic-hybrid-retrieval-ablation) - the logged run.
 
 ## Observability with Langfuse (optional)
 
