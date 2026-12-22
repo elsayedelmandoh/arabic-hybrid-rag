@@ -1,3 +1,3 @@
-langfuse
-langsmith
-python-dotenv
+langfuse>=3,<4
+langsmith>=0.4,<1
+python-dotenv>=1.0,<2
